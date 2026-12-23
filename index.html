@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Embed.qsys — FPGA SoC with Nios II on DE10-Lite | Kazmir Fahrier</title>
-<meta name="description" content="A custom System-on-Chip built around the Intel Nios II Gen2 soft processor on the Terasic DE10-Lite, with full hardware/software validation. By Kazmir Fahrier." />
+<meta name="description" content="A custom System-on-Chip built around the Intel Nios II Gen2 soft processor on the Terasic DE10-Lite, with a C application running on the board. By Kazmir Fahrier." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,500&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
@@ -490,6 +490,7 @@
   .console-body {
     padding: 18px;
     flex: 1;
+    max-height: 400px;
     overflow-y: auto;
     font-size: 12.5px;
     color: var(--ink-dim);
@@ -577,6 +578,8 @@
     background: rgba(210,139,74,0.12);
     color: var(--copper-bright);
   }
+  .cmd-btn:disabled { cursor: not-allowed; }
+  .cmd-btn:disabled:not(.active) { opacity: 0.45; }
   .cmd-btn .key {
     display: inline-block;
     margin-right: 8px;
@@ -677,11 +680,6 @@
   .chip:hover {
     border-color: var(--copper);
     color: var(--copper-bright);
-  }
-  .chip .pct {
-    font-size: 10px;
-    color: var(--ink-mute);
-    margin-left: 6px;
   }
 
   /* --------- Validation/Footer --------- */
@@ -831,16 +829,16 @@
   <div class="rise">
     <div class="meta-row">
       <span><b>PROJECT</b> &nbsp; CAPSTONE / SOC INTEGRATION</span>
-      <span><b>STATUS</b> &nbsp; VALIDATED ON HARDWARE</span>
+      <span><b>STATUS</b> &nbsp; LED, TIMER AND CONSOLE RUN ON BOARD</span>
       <span><b>BOARD</b> &nbsp; TERASIC DE10-LITE / MAX10</span>
     </div>
     <h1>
       A custom <span class="em-italic">System-on-Chip,</span><br />
-      built from the<br />
-      transistor up <span class="glyph">⌗</span>
+      integrated from<br />
+      the bus up <span class="glyph">⌗</span>
     </h1>
     <p class="subtitle">
-      A configurable FPGA SoC built around the Intel Nios&nbsp;II Gen2 soft processor on the Terasic DE10-Lite — featuring full Avalon-MM interconnect, on-chip memory, SDRAM controller, JTAG UART, timers, PIOs, SPI, and a modular ADC. End-to-end hardware/software flow: Platform Designer integration, Quartus compilation, BSP generation, firmware in C, and board-level validation.
+      A configurable FPGA SoC built around the Intel Nios&nbsp;II Gen2 soft processor on the Terasic DE10-Lite — featuring full Avalon-MM interconnect, on-chip memory, SDRAM controller, JTAG UART, timers, PIOs, SPI, and a modular ADC. End-to-end hardware/software flow: Platform Designer integration, Quartus compilation, BSP generation, and firmware in C that runs the LEDs, timer and console on the board.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="https://github.com/KazmirFahrier/FPGA-Based-System-on-Chip-SoC-Design-with-Nios-II-Processor-on-DE10-Lite" target="_blank" rel="noopener">
@@ -883,15 +881,15 @@
         Off-the-shelf microcontrollers solve common problems — but they freeze the architecture in silicon. This project takes the opposite approach: synthesize the processor, the memory, the interconnect, and the I/O peripherals into the FPGA fabric itself, so the entire system is a configuration choice. The result is a teaching-grade demonstration of the full hardware/software flow that production embedded engineers run every day.
       </p>
       <p class="section-lede" style="margin-top:14px;">
-        Developed as part of the University of Colorado Boulder <em style="font-style:italic;color:var(--ink);">FPGA Design for Embedded Systems</em> capstone — extended here with reproducible documentation and lab artifacts.
+        Developed as part of the University of Colorado Boulder <em style="font-style:italic;color:var(--ink);">FPGA Design for Embedded Systems</em> capstone — extended here with documentation and lab artifacts.
       </p>
     </div>
     <ul class="goal-list">
       <li><b>Configurable, not fixed.</b> Build a soft SoC instead of relying on a hard-processor MCU.</li>
       <li><b>Real interconnect.</b> Wire processor, memory, clocks, debug, and I/O via Avalon-MM fabric.</li>
       <li><b>Working firmware.</b> Author a Nios II C application that exercises the generated hardware.</li>
-      <li><b>Hardware validation.</b> Verify on real silicon — LEDs, switches, timers, JTAG UART output.</li>
-      <li><b>Reproducible artifacts.</b> Preserve the capstone guides and lab notebook so the work can be rebuilt.</li>
+      <li><b>Runs on hardware.</b> LEDs, timer and JTAG UART output on a real board. The switches, SPI port and ADC are in the hardware, but the firmware does not use them yet.</li>
+      <li><b>Documented work.</b> Keep the capstone guides, the lab notebook and a list of its corrections.</li>
     </ul>
   </div>
 </section>
@@ -901,7 +899,7 @@
   <span class="section-tag">02 / Architecture</span>
   <h2 class="section-title">The <em>SoC,</em> diagrammed.</h2>
   <p class="section-lede">
-    The Nios II Gen2 processor sits at the center, with instruction and data masters reaching memory and peripherals through Avalon-MM interconnect fabric. A clock-crossing bridge isolates the high-speed CPU/SDRAM domain from the slower peripheral domain. Two PLLs synthesize the clocks; a SysID peripheral guarantees firmware and gateware never drift out of sync.
+    The Nios II Gen2 processor sits at the center, with instruction and data masters reaching memory and peripherals through Avalon-MM interconnect fabric. A clock-crossing bridge isolates the high-speed CPU/SDRAM domain from the slower peripheral domain. Two PLLs synthesize the clocks; a SysID peripheral lets the Nios&nbsp;II tools check that the program matches the hardware before they load it.
   </p>
 
   <div class="arch-frame">
@@ -916,6 +914,9 @@
         <marker id="arrow-cyan" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="#6db7c2" />
         </marker>
+        <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#8aa663" />
+        </marker>
       </defs>
 
       <rect width="1100" height="620" fill="url(#grid)"/>
@@ -928,10 +929,17 @@
       </text>
 
       <!-- domain region: peripheral -->
-      <rect x="560" y="60" width="510" height="500" rx="2"
+      <rect x="560" y="60" width="510" height="354" rx="2"
             fill="rgba(109,183,194,0.04)" stroke="#6db7c2" stroke-width="1" stroke-dasharray="4 4"/>
       <text x="578" y="84" font-family="JetBrains Mono" font-size="11" fill="#6db7c2" letter-spacing="2">
         PERIPHERAL DOMAIN — 40 MHz
+      </text>
+
+      <!-- domain region: ADC -->
+      <rect x="560" y="428" width="510" height="132" rx="2"
+            fill="rgba(138,166,99,0.05)" stroke="#8aa663" stroke-width="1" stroke-dasharray="4 4"/>
+      <text x="578" y="452" font-family="JetBrains Mono" font-size="11" fill="#8aa663" letter-spacing="2">
+        ADC DOMAIN — 10 MHz
       </text>
 
       <!-- Nios II core -->
@@ -989,8 +997,8 @@
 
       <!-- Peripheral bus -->
       <g>
-        <rect x="700" y="120" width="40" height="380" fill="#1c2231" stroke="#6db7c2" stroke-width="1"/>
-        <text x="720" y="310" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#6db7c2" transform="rotate(-90 720 310)" letter-spacing="2">
+        <rect x="700" y="110" width="40" height="290" fill="#1c2231" stroke="#6db7c2" stroke-width="1"/>
+        <text x="720" y="255" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#6db7c2" transform="rotate(-90 720 255)" letter-spacing="2">
           PERIPHERAL BRIDGE WINDOW
         </text>
       </g>
@@ -1026,46 +1034,49 @@
 
       <g>
         <rect x="770" y="350" width="270" height="50" fill="#161b27" stroke="#6db7c2" stroke-width="1"/>
-        <text x="784" y="372" font-family="Fraunces" font-style="italic" font-size="14" fill="#ece6d6">spi_0</text>
-        <text x="784" y="390" font-family="JetBrains Mono" font-size="10" fill="#b8b3a4">SPI master · G-sensor / accelerometer</text>
+        <text x="784" y="372" font-family="Fraunces" font-style="italic" font-size="14" fill="#ece6d6">sysid</text>
+        <text x="784" y="390" font-family="JetBrains Mono" font-size="10" fill="#b8b3a4">ID checked by the download tools</text>
       </g>
       <line x1="740" y1="375" x2="770" y2="375" stroke="#6db7c2" stroke-width="1.2" marker-end="url(#arrow-cyan)"/>
 
+      <!-- SPI master: on the 80 MHz side, straight from the data master -->
       <g>
-        <rect x="770" y="410" width="270" height="50" fill="#161b27" stroke="#6db7c2" stroke-width="1"/>
-        <text x="784" y="432" font-family="Fraunces" font-style="italic" font-size="14" fill="#ece6d6">modular_adc_0</text>
-        <text x="784" y="450" font-family="JetBrains Mono" font-size="10" fill="#b8b3a4">MAX 10 ADC · channel 1 enabled</text>
+        <rect x="396" y="330" width="126" height="60" fill="#161b27" stroke="#d28b4a" stroke-width="1"/>
+        <text x="459" y="355" text-anchor="middle" font-family="Fraunces" font-style="italic" font-size="15" fill="#ece6d6">spi_0</text>
+        <text x="459" y="375" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#b8b3a4">G-sensor port</text>
       </g>
-      <line x1="740" y1="435" x2="770" y2="435" stroke="#6db7c2" stroke-width="1.2" marker-end="url(#arrow-cyan)"/>
+      <line x1="368" y1="360" x2="396" y2="360" stroke="#d28b4a" stroke-width="1.2" marker-end="url(#arrow)"/>
 
+      <!-- ADC: own 10 MHz domain, reached without the bridge -->
       <g>
-        <rect x="770" y="470" width="270" height="50" fill="#161b27" stroke="#6db7c2" stroke-width="1"/>
-        <text x="784" y="492" font-family="Fraunces" font-style="italic" font-size="14" fill="#ece6d6">sysid</text>
-        <text x="784" y="510" font-family="JetBrains Mono" font-size="10" fill="#b8b3a4">Hardware/software match guard</text>
+        <rect x="770" y="459" width="270" height="42" fill="#161b27" stroke="#8aa663" stroke-width="1"/>
+        <text x="784" y="476" font-family="Fraunces" font-style="italic" font-size="14" fill="#ece6d6">modular_adc_0</text>
+        <text x="784" y="492" font-family="JetBrains Mono" font-size="10" fill="#b8b3a4">MAX 10 ADC · channel 1 enabled</text>
       </g>
-      <line x1="740" y1="495" x2="770" y2="495" stroke="#6db7c2" stroke-width="1.2" marker-end="url(#arrow-cyan)"/>
+      <line x1="368" y1="480" x2="770" y2="480" stroke="#8aa663" stroke-width="1.2" marker-end="url(#arrow-green)"/>
 
       <!-- Clock sources at bottom -->
       <g>
         <rect x="78" y="500" width="220" height="48" fill="#11151f" stroke="#6f6e64" stroke-width="1" stroke-dasharray="2 2"/>
         <text x="188" y="520" text-anchor="middle" font-family="Fraunces" font-style="italic" font-size="13" fill="#b8b3a4">altpll_0</text>
-        <text x="188" y="538" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6f6e64">50 MHz → 80 MHz CPU/SDRAM, 40 MHz periph</text>
+        <text x="188" y="538" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6f6e64">50 MHz input → 80 MHz and 40 MHz</text>
       </g>
       <g>
-        <rect x="780" y="540" width="240" height="40" fill="#11151f" stroke="#6f6e64" stroke-width="1" stroke-dasharray="2 2"/>
-        <text x="900" y="558" text-anchor="middle" font-family="Fraunces" font-style="italic" font-size="13" fill="#b8b3a4">altpll_1</text>
-        <text x="900" y="572" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6f6e64">ADC clock path</text>
+        <rect x="770" y="508" width="270" height="40" fill="#11151f" stroke="#6f6e64" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="905" y="525" text-anchor="middle" font-family="Fraunces" font-style="italic" font-size="13" fill="#b8b3a4">altpll_1</text>
+        <text x="905" y="540" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6f6e64">10 MHz input → ADC clock</text>
       </g>
 
       <!-- Board ref -->
       <text x="1054" y="600" text-anchor="end" font-family="JetBrains Mono" font-size="9" fill="#6f6e64" letter-spacing="2">
-        DEVICE: 10M50DAF484C6GES
+        PROJECT DEVICE SETTING: 10M50DAF484C6GES
       </text>
     </svg>
 
     <div class="arch-legend">
       <span><span class="swatch" style="background:#d28b4a;"></span>CPU / Memory domain bus</span>
       <span><span class="swatch" style="background:#6db7c2;"></span>Peripheral domain bus</span>
+      <span><span class="swatch" style="background:#8aa663;"></span>ADC domain bus</span>
       <span><span class="swatch" style="background:#d2a14a;"></span>Clock-crossing bridge</span>
       <span><span class="swatch" style="background:#6f6e64;"></span>Clock generation (PLL)</span>
     </div>
@@ -1094,7 +1105,7 @@
     <div class="block-card">
       <div class="bk-id"><span>IP · 03</span><span>MEMORY</span></div>
       <div class="bk-name">On-Chip Flash <code>onchip_flash_0</code></div>
-      <div class="bk-desc">MAX&nbsp;10 internal flash region, accessible to the processor for non-volatile storage.</div>
+      <div class="bk-desc">MAX&nbsp;10 internal flash region, accessible to the processor. The firmware does not use it.</div>
     </div>
     <div class="block-card">
       <div class="bk-id"><span>IP · 04</span><span>MEMORY</span></div>
@@ -1119,22 +1130,22 @@
     <div class="block-card">
       <div class="bk-id"><span>IP · 08</span><span>I/O</span></div>
       <div class="bk-name">Slide PIO <code>slide_pio</code></div>
-      <div class="bk-desc">10-bit input PIO on the slide switches with edge-interrupt support for runtime user input.</div>
+      <div class="bk-desc">10-bit input PIO on the slide switches with edge-interrupt support. Not read by the firmware yet.</div>
     </div>
     <div class="block-card">
       <div class="bk-id"><span>IP · 09</span><span>I/O</span></div>
       <div class="bk-name">SPI Master <code>spi_0</code></div>
-      <div class="bk-desc">SPI controller configured for the on-board accelerometer / G-sensor interface.</div>
+      <div class="bk-desc">SPI controller for the on-board accelerometer / G-sensor. Not used by the firmware yet.</div>
     </div>
     <div class="block-card">
       <div class="bk-id"><span>IP · 10</span><span>ANALOG</span></div>
       <div class="bk-name">Modular ADC <code>modular_adc_0</code></div>
-      <div class="bk-desc">MAX&nbsp;10 modular ADC block with channel 1 enabled — sample store and sequencer CSRs exposed.</div>
+      <div class="bk-desc">MAX&nbsp;10 modular ADC block with channel 1 enabled — sample store and sequencer CSRs exposed. Not used by the firmware yet.</div>
     </div>
     <div class="block-card">
-      <div class="bk-id"><span>IP · 11</span><span>SAFETY</span></div>
+      <div class="bk-id"><span>IP · 11</span><span>IDENTITY</span></div>
       <div class="bk-name">System ID <code>sysid</code></div>
-      <div class="bk-desc">Validates at runtime that the firmware was built against the same gateware now loaded on the FPGA.</div>
+      <div class="bk-desc">Holds an ID that the Nios&nbsp;II tools compare with the BSP when they load a program. The firmware itself does not read it.</div>
     </div>
     <div class="block-card" style="background:rgba(210,139,74,0.04);">
       <div class="bk-id"><span>·</span><span>FABRIC</span></div>
@@ -1211,12 +1222,12 @@
   <span class="section-tag">05 / Firmware</span>
   <h2 class="section-title">A C application, <em>talking to silicon.</em></h2>
   <p class="section-lede">
-    The firmware in <code style="color:var(--cyan);">software/main.c</code> initializes the HAL alarm system, prints a banner over JTAG UART, waits for a host command, then drives the LED PIO with an 8-bit count pattern — printing each value as it goes. Try the commands below to see the count sequences.
+    The firmware in <code style="color:var(--cyan);">software/main.c</code> initializes the HAL alarm system, prints a banner over JTAG UART, waits for a host command, then drives the LED PIO with an 8-bit count pattern — printing each value as it goes. The simulation below shows the same sequences and console text. As on the board, a count cannot be stopped once it has started.
   </p>
 
   <div class="demo-grid">
     <div class="led-panel">
-      <div class="led-panel-title">LED_PIO · Live demo</div>
+      <div class="led-panel-title">LED_PIO · Browser simulation</div>
       <div class="led-row" id="ledRow">
         <!-- 8 LEDs injected by JS -->
       </div>
@@ -1232,21 +1243,20 @@
         <button class="cmd-btn" data-cmd="u"><span class="key">u</span>Count up · +1</button>
         <button class="cmd-btn" data-cmd="d"><span class="key">d</span>Count down · −1</button>
         <button class="cmd-btn" data-cmd="3"><span class="key">3</span>Step by 3</button>
-        <button class="cmd-btn" data-cmd="stop" style="flex:0 0 auto; min-width:70px;">Stop</button>
       </div>
     </div>
 
     <div class="console">
       <div class="console-bar">
         <span class="led"></span>
-        <span>JTAG_UART · NIOS II CONSOLE · PID 0x{{pid}}</span>
+        <span>JTAG_UART · NIOS II CONSOLE · SIMULATED</span>
       </div>
       <div class="console-body" id="console">
-        <div class="line sys">[boot] Nios II Gen2 online @ 80 MHz</div>
-        <div class="line sys">[boot] HAL alarms armed (1ms · 10ms · 100ms · 250ms)</div>
-        <div class="line sys">[boot] led_pio mapped at 0x08000040</div>
-        <div class="line sys">[boot] sysid match — firmware ↔ gateware OK</div>
-        <div class="line sys">[boot] ready · awaiting command (u | d | 3)</div>
+        <div class="line sys">led_control program starting...</div>
+        <div class="line sys">CONGRATULATIONS! You have successfully compiled a Nios II project!</div>
+        <div class="line sys">Press 'u' to count up</div>
+        <div class="line sys">Press 'd' to count down</div>
+        <div class="line sys">Press '3' to count by threes</div>
         <div class="line">> <span class="cursor"></span></div>
       </div>
     </div>
@@ -1292,7 +1302,7 @@
   <span class="section-tag">06 / Build & Run</span>
   <h2 class="section-title">From <em>RTL to LEDs,</em> in nine steps.</h2>
   <p class="section-lede">
-    A reproducible flow from a fresh checkout to blinking lights — the same sequence used during the capstone validation.
+    The sequence used during the capstone. The repository does not include the board template's source files, so add those first: <code style="color:var(--cyan);">hardware/README.md</code> lists them.
   </p>
 
   <div class="workflow">
@@ -1300,7 +1310,7 @@
       <div class="step-num"></div>
       <div class="step-body">
         <h4>Open the Quartus project</h4>
-        <p>Launch <code style="color:var(--cyan);">hardware/Embed.qpf</code> in Quartus Prime Lite. Confirm the device is recognized as <code style="color:var(--cyan);">10M50DAF484C6GES</code>.</p>
+        <p>Launch <code style="color:var(--cyan);">hardware/Embed.qpf</code> in Quartus Prime Lite. The project is set to the course template's <code style="color:var(--cyan);">10M50DAF484C6GES</code>. The board carries a <code style="color:var(--cyan);">10M50DAF484C7G</code>, which has a slower speed grade.</p>
       </div>
       <div class="step-tool">Quartus Prime Lite</div>
     </div>
@@ -1308,7 +1318,7 @@
       <div class="step-num"></div>
       <div class="step-body">
         <h4>Regenerate the SoC</h4>
-        <p>Open <code style="color:var(--cyan);">hardware/Embed.qsys</code> in Platform Designer. Regenerate HDL if any blocks have changed. Inspect the interconnect for missing IP warnings.</p>
+        <p>Open <code style="color:var(--cyan);">hardware/Embed.qsys</code> in Platform Designer. Generate the HDL. Inspect the interconnect for missing IP warnings.</p>
       </div>
       <div class="step-tool">Platform Designer</div>
     </div>
@@ -1363,7 +1373,7 @@
     <div class="step">
       <div class="step-num active"></div>
       <div class="step-body">
-        <h4>Validate on hardware</h4>
+        <h4>Try it on the board</h4>
         <p>Type <code style="color:var(--cyan);">u</code>, <code style="color:var(--cyan);">d</code>, or <code style="color:var(--cyan);">3</code> in the console — and watch the red LEDs march through the count sequence on the board.</p>
       </div>
       <div class="step-tool">Bench validation ✓</div>
@@ -1373,12 +1383,12 @@
   <div class="validation">
     <div style="font-size:10.5px; letter-spacing:0.18em; color:var(--copper); margin-bottom:18px; text-transform:uppercase;">Validation checklist</div>
     <ul class="check-list">
-      <li>Quartus recognizes the device as <code>10M50DAF484C6GES</code>.</li>
+      <li>Quartus opens the project with the device set in <code>Embed.qsf</code>.</li>
       <li>Platform Designer generates the <code>Embed</code> system without missing IP warnings.</li>
       <li>BSP <code>system.h</code> defines <code>LED_PIO_BASE</code>, <code>JTAG_UART_BASE</code>, <code>TIMER_0_BASE</code>, <code>SYSID_BASE</code>, and the Nios II CPU.</li>
       <li>Software prints the startup banner in the JTAG UART console.</li>
       <li>LEDs update in the same sequence printed in the console.</li>
-      <li>Invalid console input is handled without crashing the application.</li>
+      <li>Invalid console input prints <code>INVALID ENTRY</code> and returns to the prompt.</li>
     </ul>
   </div>
 </section>
@@ -1389,9 +1399,9 @@
   <h2 class="section-title">The <em>tooling</em> behind the project.</h2>
 
   <div class="stack">
-    <span class="chip">Verilog HDL <span class="pct">84.3%</span></span>
-    <span class="chip">C <span class="pct">13.6%</span></span>
-    <span class="chip">Tcl <span class="pct">2.1%</span></span>
+    <span class="chip">Verilog HDL · generated</span>
+    <span class="chip">C</span>
+    <span class="chip">Tcl</span>
     <span class="chip">Quartus Prime Lite</span>
     <span class="chip">Platform Designer (Qsys)</span>
     <span class="chip">Nios II Gen2</span>
@@ -1478,8 +1488,6 @@
   }
 
   let count = 0;
-  let interval = null;
-  let mode = null;
 
   function render() {
     // bit 7 is LEDS[0] in the array (since we built MSB-first)
@@ -1500,49 +1508,64 @@
     newLine.innerHTML = html;
     consoleEl.insertBefore(newLine, promptLine);
     consoleEl.scrollTop = consoleEl.scrollHeight;
+    return newLine;
   }
 
-  function logCount(label) {
-    const hex = count.toString(16).toUpperCase().padStart(2, '0');
-    appendLine(`[${label}] count = <span class="hex">0x${hex}</span>`, 'val');
+  const PROMPT = [
+    "Press 'u' to count up",
+    "Press 'd' to count down",
+    "Press '3' to count by threes"
+  ];
+  const COMMANDS = {
+    u: { start: 0x00, step: 1,  text: ' -  counting up by 1' },
+    d: { start: 0xFF, step: -1, text: ' -  counting down by 1' },
+    3: { start: 0x00, step: 3,  text: ' -  counting up by 3' }
+  };
+
+  // the firmware prints each value with alt_printf("0x%x "), 16 to a line
+  let valueLine = null;
+  let printed = 0;
+  function printCount() {
+    if (printed % 16 === 0) valueLine = appendLine('', 'val');
+    valueLine.textContent += '0x' + count.toString(16) + ' ';
+    printed++;
+    consoleEl.scrollTop = consoleEl.scrollHeight;
   }
 
-  function startMode(newMode) {
-    if (interval) clearInterval(interval);
-    mode = newMode;
+  function startMode(mode) {
+    const command = COMMANDS[mode];
+    count = command.start;
+    printed = 0;
 
-    cmdBtns.forEach(b => b.classList.toggle('active',
-      b.dataset.cmd === newMode));
+    // the program takes no input until the count ends
+    cmdBtns.forEach(b => {
+      b.disabled = true;
+      b.classList.toggle('active', b.dataset.cmd === mode);
+    });
 
-    if (newMode === 'stop') {
-      appendLine('> stop', 'cmd');
-      appendLine('[halt] command loop paused', 'sys');
-      mode = null;
-      cmdBtns.forEach(b => b.classList.remove('active'));
-      return;
-    }
+    appendLine(`> ${mode}`, 'cmd');
+    appendLine(`You selected: '${mode}'`, 'sys');
+    appendLine(command.text, 'sys');
+    render();
+    printCount();
 
-    appendLine(`> ${newMode}`, 'cmd');
-    if (newMode === 'u') {
-      appendLine('[cmd] count up · +1 · 0x00 → 0xFF', 'sys');
-    } else if (newMode === 'd') {
-      count = 0xFF;
+    // one value every 100 ms, as in the firmware
+    const interval = setInterval(() => {
+      const done = command.step > 0 ? count >= 0xFF : count <= 0;
+      if (done) {
+        clearInterval(interval);
+        appendLine('LED control program completed its loop ...', 'sys');
+        PROMPT.forEach(line => appendLine(line, 'sys'));
+        cmdBtns.forEach(b => {
+          b.disabled = false;
+          b.classList.remove('active');
+        });
+        return;
+      }
+      count = Math.min(0xFF, Math.max(0, count + command.step));
       render();
-      appendLine('[cmd] count down · −1 · 0xFF → 0x00', 'sys');
-    } else if (newMode === '3') {
-      count = 0;
-      render();
-      appendLine('[cmd] step by 3 · +3 · 0x00 → 0xFF (wrap)', 'sys');
-    }
-
-    interval = setInterval(() => {
-      if (mode === 'u') count = (count + 1) & 0xFF;
-      else if (mode === 'd') count = (count - 1) & 0xFF;
-      else if (mode === '3') count = (count + 3) & 0xFF;
-      render();
-      // log every 16 steps to avoid spamming
-      if (count % 16 === 0) logCount(mode);
-    }, 180);
+      printCount();
+    }, 100);
   }
 
   cmdBtns.forEach(btn => {
@@ -1551,11 +1574,6 @@
 
   // boot — initial state
   render();
-
-  /* ============= console PID placeholder ============= */
-  const pid = Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
-  document.querySelector('.console-bar span:last-child').textContent =
-    `JTAG_UART · NIOS II CONSOLE · PID 0x${pid}`;
 </script>
 
 </body>
