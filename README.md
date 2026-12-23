@@ -76,11 +76,11 @@ Memory/peripheral map highlights:
 
 The firmware in `software/main.c` runs an interactive LED counter:
 
-1. Initializes the HAL alarm system.
-2. Prints startup messages through the JTAG UART.
+1. Prints startup messages through the JTAG UART.
+2. Starts the HAL alarms.
 3. Waits for a command from the host console: one letter, then Enter.
-4. Drives the LED PIO with an 8-bit count pattern.
-5. Prints each count value to the JTAG UART.
+4. Prints each count value to the JTAG UART.
+5. Writes the same 8-bit value to the LED PIO.
 
 Supported commands:
 
@@ -113,7 +113,7 @@ The repository does not contain every source file that Quartus needs. Add the fi
 6. Add the files in `software/` to the Nios II application project.
 7. Build the firmware with Nios II Software Build Tools for Eclipse or the command-line SBT flow.
 8. Run the application on the target and open the Nios II console.
-9. Enter `u`, `d`, or `3` in the console and observe the LED count sequence on the board.
+9. Type `u`, `d`, or `3` in the console, press Enter, and observe the LED count sequence on the board.
 
 ## Validation Checklist
 

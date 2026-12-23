@@ -51,7 +51,7 @@ The validation header intentionally fails compilation if important peripherals a
 3. Ensure the include path can resolve the BSP headers.
 4. Build the application.
 5. Download/run the ELF on the programmed DE10-Lite.
-6. Use the Nios II console to enter `u`, `d`, or `3`.
+6. In the Nios II console, type `u`, `d`, or `3` and press Enter.
 
 The layout matches the include paths in the sources: `main.c` sits in `software/`, headers are in `software/inc/`, and the helper modules are in `software/src/`. Keep that structure when adding the files to the application project and the project headers resolve with no extra include path.
 
@@ -62,7 +62,7 @@ The layout matches the include paths in the sources: `main.c` sits in `software/
 3. Ask the user for a count direction/mode.
 4. Print the selected mode.
 5. Wait for a new alarm period, so the first value is shown for a full one.
-6. Write the current count value to the LED PIO.
+6. Print the current count value and write it to the LED PIO.
 7. Delay using the configured alarm interval (100 ms).
 8. Continue until the count reaches `0xFF`, or `0x00` when counting down.
 9. Return to the command prompt and wait for another input.

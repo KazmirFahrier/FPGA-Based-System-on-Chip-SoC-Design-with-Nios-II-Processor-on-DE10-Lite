@@ -19,10 +19,12 @@
 | 45, 46 | `altpll_1` drives the ADC and the JTAG bridge. | `altpll_1` drives only the ADC. The JTAG-to-Avalon master runs directly from the 10 MHz board clock. |
 | 46, 47 | Interrupts: timer 0, JTAG UART 1, ADC 2, SPI 3, switches 4. | `Embed.qsys` assigns SPI 0, ADC 1, timer 2, JTAG UART 3, switches 4. |
 | 47 | The switches, accelerometer, ADC and their interrupts were tested through the processor. | The firmware in this repository does not contain code for these tests. It uses the processor, SDRAM, timer, JTAG UART and LEDs only. |
+| 51 | All peripherals, including switches, SPI, ADC and interrupts, were tested, and interrupts were prioritized as expected. | Same as page 47: the firmware in this repository contains no code for these tests. |
+| 55 | All hardware and software functions were verified. | The software part of the lab ran the LED counter, so it covers the processor, SDRAM, timer, JTAG UART and LEDs. |
 | 55 | Fmax and logic utilization are left blank. | 105.89 MHz for the 80 MHz processor clock (slow 85C corner) and 11,461 of 49,760 logic elements (23%), as page 51 shows. |
 | 56 | Fmax is 50 MHz. | See the line above. |
 | 56 | ALMs 45%, registers 32%, memory blocks 10%. | MAX 10 devices have logic elements, not ALMs. The compile report shows 23% of the logic elements and 45% of the memory bits. |
 | 57 | The LED sequence can be paused and resumed from the keyboard. | The program has no pause command. |
-| 61 | Software controls the 7-segment displays. | The Nios II system has no 7-segment port, so the program cannot control them. |
+| 61, 62 | Software controls the 7-segment displays. | The Nios II system has no 7-segment port, so the program cannot control them. |
 | 61 | The processor runs at 50 MHz. | It runs at 80 MHz. 50 MHz is the board clock that feeds the PLL. |
 | 61 | The clock can be raised to 100 MHz or more. | This was not shown. The 105.89 MHz limit is for a speed grade 6 part, and the board has the slower grade 7. |
