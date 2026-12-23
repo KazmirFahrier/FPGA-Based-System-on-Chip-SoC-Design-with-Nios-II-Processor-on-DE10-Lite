@@ -2,8 +2,8 @@
 #define LED_UTIL_H_
 
 // global storage declared in src/led_util.c
-extern volatile alt_u8  LEDG_STATE;
-extern volatile alt_u8  LEDG_MASK;
+extern volatile alt_u8  LED_STATE;
+extern volatile alt_u8  LED_MASK;
 
 // function prototypes from src/led_util.c
 void update_led(alt_u8 display_value);

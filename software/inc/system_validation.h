@@ -20,7 +20,7 @@
 
 // validate that all the expected names of the peripherals appear to be in the system
 #ifndef ALT_CPU_NAME 
-    #error Your CPU peripheral must be named exactly "nios2_cpu" in your SOPC Builder system.  Please check that you have properly constructed your system before compiling this program.
+    #error system.h does not name a CPU.  Please regenerate the BSP from the current hardware before compiling this program.
 #endif
 #ifndef SYSID_NAME 
     #error Your SystemID peripheral must be named exactly "sysid" in your SOPC Builder system.  Please check that you have properly constructed your system before compiling this program.
@@ -32,7 +32,7 @@
     #error Your JTAG UART peripheral must be named exactly "jtag_uart" in your SOPC Builder system.  Please check that you have properly constructed your system before compiling this program.
 #endif
 #ifndef LED_PIO_NAME
-    #error Your LED G peripheral must be named exactly "LED_PIO" in your SOPC Builder system.  Please check that you have properly constructed your system before compiling this program.
+    #error Your LED peripheral must be named exactly "led_pio" in your SOPC Builder system.  Please check that you have properly constructed your system before compiling this program.
 #endif
 
 #endif /*SYSTEM_VALIDATION_H_*/

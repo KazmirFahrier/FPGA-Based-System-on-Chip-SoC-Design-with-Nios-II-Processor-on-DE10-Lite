@@ -30,13 +30,20 @@ MY_ALARM_STRUCT ALARM_10MS_CONTEXT;
 alt_alarm ALARM_1MS;
 MY_ALARM_STRUCT ALARM_1MS_CONTEXT;
 
+// convert a period in milliseconds to system clock ticks, rounded up
+// an alarm callback that returns 0 stops its alarm, so a slow tick must not give 0 here
+static alt_u32 ms_to_ticks(alt_u32 ms)
+{
+    return (ms * alt_ticks_per_second() + 999) / 1000;
+}
+
 // main() should call this initialization routine when it starts to get the alarms running
 void alarm_init(void)
 {
     int return_result;
 
     // initialize the context structure for the 250ms alarm and start it running
-    ALARM_250MS_CONTEXT.alarm_timeout = alt_ticks_per_second()/4;
+    ALARM_250MS_CONTEXT.alarm_timeout = ms_to_ticks(250);
     ALARM_250MS_CONTEXT.alarm_count = 0;
     return_result = alt_alarm_start (
                         &ALARM_250MS,                       //alt_alarm *alarm
@@ -52,7 +59,7 @@ void alarm_init(void)
     }
 
     // initialize the context structure for the 100ms alarm and start it running
-    ALARM_100MS_CONTEXT.alarm_timeout = alt_ticks_per_second()/10;
+    ALARM_100MS_CONTEXT.alarm_timeout = ms_to_ticks(100);
     ALARM_100MS_CONTEXT.alarm_count = 0;
     return_result = alt_alarm_start (
                         &ALARM_100MS,                       //alt_alarm *alarm
@@ -68,7 +75,7 @@ void alarm_init(void)
     }
 
     // initialize the context structure for the 10ms alarm and start it running
-    ALARM_10MS_CONTEXT.alarm_timeout = alt_ticks_per_second()/100;
+    ALARM_10MS_CONTEXT.alarm_timeout = ms_to_ticks(10);
     ALARM_10MS_CONTEXT.alarm_count = 0;
     return_result = alt_alarm_start (
                         &ALARM_10MS,                        //alt_alarm *alarm
@@ -84,7 +91,7 @@ void alarm_init(void)
     }
 
     // initialize the context structure for the 1ms alarm and start it running
-    ALARM_1MS_CONTEXT.alarm_timeout = alt_ticks_per_second()/1000;
+    ALARM_1MS_CONTEXT.alarm_timeout = ms_to_ticks(1);
     ALARM_1MS_CONTEXT.alarm_count = 0;
     return_result = alt_alarm_start (
                         &ALARM_1MS,                         //alt_alarm *alarm

@@ -14,6 +14,7 @@ extern volatile alt_u8  DELAY_MODE;
 
 // function prototypes from src/delay_wait.c
 void delay_wait(void);
+void delay_sync(void);
 void set_delay_mode_250ms(void);
 void set_delay_mode_100ms(void);
 void set_delay_mode_10ms(void);
